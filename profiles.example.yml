@@ -1,0 +1,13 @@
+# For dbt Core only. In dbt Cloud configure the BigQuery connection in the UI.
+metro_eats:
+  target: dev
+  outputs:
+    dev:
+      type: bigquery
+      method: oauth
+      project: aly6600-510203
+      dataset: Milestone3
+      location: US # Change to the actual Milestone1 dataset location.
+      threads: 4
+      job_execution_timeout_seconds: 300
+      job_retries: 1

@@ -1,0 +1,55 @@
+version: 2
+data_tests:
+- name: header_consistency
+  description: Conflicting header values would make ANY_VALUE arbitrary and could attach a tip to the wrong driver
+    or customer.
+  config:
+    meta:
+      why: Conflicting header values would make ANY_VALUE arbitrary and could attach a tip to the wrong driver or
+        customer.
+- name: line_reconciliation
+  description: A mismatch changes money or hides quantity 99 and missing discounts.
+  config:
+    meta:
+      why: A mismatch changes money or hides quantity 99 and missing discounts.
+- name: delivered_measure_rule
+  description: Cancelled or anomalous gross must not flow into delivered sales; only the estimated net measure substitutes
+    zero for an unknown discount.
+  config:
+    meta:
+      why: Cancelled or anomalous gross must not flow into delivered sales; only the estimated net measure substitutes
+        zero for an unknown discount.
+- name: line_grain_conservation
+  description: A fan-out or dropped line would alter row count and gross money relative to the canonical line set.
+  config:
+    meta:
+      why: A fan-out or dropped line would alter row count and gross money relative to the canonical line set.
+- name: tip_order_reconciliation
+  description: Each order tip, including NULL or zero, must reconcile exactly once; prevents the 92.8% raw overstatement.
+  config:
+    meta:
+      why: Each order tip, including NULL or zero, must reconcile exactly once; prevents the 92.8% raw overstatement.
+- name: order_key_resolution
+  description: Missing or multiple SCD matches would lose or duplicate the order and all its lines.
+  config:
+    meta:
+      why: Missing or multiple SCD matches would lose or duplicate the order and all its lines.
+- name: fact_order_measure_rule
+  description: Order totals, cancellation rates and recorded-tip coverage must use one row per order.
+  config:
+    meta:
+      why: Order totals, cancellation rates and recorded-tip coverage must use one row per order.
+- name: customer_scd_intervals
+  description: Overlapping or gapped validity can duplicate or drop facts; first row represents unknown prehistory,
+    not observed values.
+  config:
+    meta:
+      why: Overlapping or gapped validity can duplicate or drop facts; first row represents unknown prehistory,
+        not observed values.
+- name: restaurant_scd_intervals
+  description: Overlapping or gapped validity can duplicate or drop facts; first row represents unknown prehistory,
+    not observed values.
+  config:
+    meta:
+      why: Overlapping or gapped validity can duplicate or drop facts; first row represents unknown prehistory,
+        not observed values.

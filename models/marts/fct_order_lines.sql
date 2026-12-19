@@ -1,0 +1,23 @@
+SELECT
+    order_line_key,
+    order_id,
+    line_number,
+    order_datetime,
+    customer_key,
+    restaurant_key,
+    driver_key,
+    date_key,
+    context_key,
+    menu_item_key,
+    quantity,
+    unit_price,
+    recorded_gross_amount,
+    discount_amount,
+    validated_gross_amount,
+    delivered_gross_amount,
+    delivered_net_amount_est,
+    line_count,
+    is_qty_outlier,
+    discount_missing,
+    menu_restaurant_mismatch
+FROM {{ ref('int_line_metrics') }}

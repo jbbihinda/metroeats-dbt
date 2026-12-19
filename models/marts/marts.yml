@@ -1,0 +1,1166 @@
+version: 2
+models:
+- name: dim_customer
+  description: Conformed analytical dimension.
+  columns:
+  - name: customer_key
+    description: Hash of customer ID and version; one key per version.
+    data_type: STRING
+    data_tests:
+    - unique:
+        config:
+          meta:
+            why: Duplicate customer_key in dim_customer would invalidate the grain and cause fan-out, inflating
+              sales or tips.
+        description: Duplicate customer_key in dim_customer would invalidate the grain and cause fan-out, inflating
+          sales or tips.
+    - not_null:
+        config:
+          meta:
+            why: 'customer_key is required: Hash of customer ID and version; one key per version. Missing values
+              make the model incomplete.'
+        description: 'customer_key is required: Hash of customer ID and version; one key per version. Missing values
+          make the model incomplete.'
+  - name: customer_id
+    description: Immutable source identity; names are not unique.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'customer_id is required: Immutable source identity; names are not unique. Missing values make
+              the model incomplete.'
+        description: 'customer_id is required: Immutable source identity; names are not unique. Missing values make
+          the model incomplete.'
+  - name: first_name
+    description: Name corrections should update all versions.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'first_name is required: Name corrections should update all versions. Missing values make the model
+              incomplete.'
+        description: 'first_name is required: Name corrections should update all versions. Missing values make the
+          model incomplete.'
+  - name: last_name
+    description: Name corrections should update all versions.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'last_name is required: Name corrections should update all versions. Missing values make the model
+              incomplete.'
+        description: 'last_name is required: Name corrections should update all versions. Missing values make the
+          model incomplete.'
+  - name: city
+    description: Current master geography, not delivery-time geography.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'city is required: Current master geography, not delivery-time geography. Missing values make the
+              model incomplete.'
+        description: 'city is required: Current master geography, not delivery-time geography. Missing values make
+          the model incomplete.'
+  - name: state
+    description: Current profile geography only.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'state is required: Current profile geography only. Missing values make the model incomplete.'
+        description: 'state is required: Current profile geography only. Missing values make the model incomplete.'
+  - name: zip_code
+    description: Current postal geography; STRING preserves leading zero.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'zip_code is required: Current postal geography; STRING preserves leading zero. Missing values
+              make the model incomplete.'
+        description: 'zip_code is required: Current postal geography; STRING preserves leading zero. Missing values
+          make the model incomplete.'
+  - name: signup_date
+    description: Source registration date is unreliable for tenure; correct if revised.
+    data_type: DATE
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'signup_date is required: Source registration date is unreliable for tenure; correct if revised.
+              Missing values make the model incomplete.'
+        description: 'signup_date is required: Source registration date is unreliable for tenure; correct if revised.
+          Missing values make the model incomplete.'
+  - name: loyalty_tier
+    description: Preserve observed upgrades/downgrades; use unknown before first snapshot.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'loyalty_tier is required: Preserve observed upgrades/downgrades; use unknown before first snapshot.
+              Missing values make the model incomplete.'
+        description: 'loyalty_tier is required: Preserve observed upgrades/downgrades; use unknown before first
+          snapshot. Missing values make the model incomplete.'
+    - accepted_values:
+        config:
+          meta:
+            why: Unexpected loyalty_tier splits reporting categories or creates unclassified records.
+        description: Unexpected loyalty_tier splits reporting categories or creates unclassified records.
+        arguments:
+          values:
+          - unknown
+          - bronze
+          - silver
+          - gold
+  - name: current_loyalty_tier
+    description: Current segment for retrospective cohort analysis, not order-time tier.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'current_loyalty_tier is required: Current segment for retrospective cohort analysis, not order-time
+              tier. Missing values make the model incomplete.'
+        description: 'current_loyalty_tier is required: Current segment for retrospective cohort analysis, not order-time
+          tier. Missing values make the model incomplete.'
+    - accepted_values:
+        config:
+          meta:
+            why: Unexpected current_loyalty_tier splits reporting categories or creates unclassified records.
+        description: Unexpected current_loyalty_tier splits reporting categories or creates unclassified records.
+        arguments:
+          values:
+          - bronze
+          - silver
+          - gold
+  - name: effective_at
+    description: Inclusive observation start; 1900 sentinel for unknown prehistory.
+    data_type: TIMESTAMP
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'effective_at is required: Inclusive observation start; 1900 sentinel for unknown prehistory. Missing
+              values make the model incomplete.'
+        description: 'effective_at is required: Inclusive observation start; 1900 sentinel for unknown prehistory.
+          Missing values make the model incomplete.'
+  - name: expiration_at
+    description: Exclusive end; 9999 sentinel for current version.
+    data_type: TIMESTAMP
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'expiration_at is required: Exclusive end; 9999 sentinel for current version. Missing values make
+              the model incomplete.'
+        description: 'expiration_at is required: Exclusive end; 9999 sentinel for current version. Missing values
+          make the model incomplete.'
+  - name: is_current
+    description: Exactly one open observed version per customer.
+    data_type: BOOL
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'is_current is required: Exactly one open observed version per customer. Missing values make the
+              model incomplete.'
+        description: 'is_current is required: Exactly one open observed version per customer. Missing values make
+          the model incomplete.'
+  - name: history_known
+    description: False for pre-snapshot placeholder; no fabricated loyalty history.
+    data_type: BOOL
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'history_known is required: False for pre-snapshot placeholder; no fabricated loyalty history.
+              Missing values make the model incomplete.'
+        description: 'history_known is required: False for pre-snapshot placeholder; no fabricated loyalty history.
+          Missing values make the model incomplete.'
+- name: dim_restaurant
+  description: Conformed analytical dimension.
+  columns:
+  - name: restaurant_key
+    description: Hash of natural ID and snapshot version.
+    data_type: STRING
+    data_tests:
+    - unique:
+        config:
+          meta:
+            why: Duplicate restaurant_key in dim_restaurant would invalidate the grain and cause fan-out, inflating
+              sales or tips.
+        description: Duplicate restaurant_key in dim_restaurant would invalidate the grain and cause fan-out, inflating
+          sales or tips.
+    - not_null:
+        config:
+          meta:
+            why: 'restaurant_key is required: Hash of natural ID and snapshot version. Missing values make the model
+              incomplete.'
+        description: 'restaurant_key is required: Hash of natural ID and snapshot version. Missing values make the
+          model incomplete.'
+  - name: restaurant_id
+    description: Retain all IDs, including 41 and 42 pending duplicate review.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'restaurant_id is required: Retain all IDs, including 41 and 42 pending duplicate review. Missing
+              values make the model incomplete.'
+        description: 'restaurant_id is required: Retain all IDs, including 41 and 42 pending duplicate review. Missing
+          values make the model incomplete.'
+  - name: restaurant_name
+    description: Correct spelling without inventing identity merges.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'restaurant_name is required: Correct spelling without inventing identity merges. Missing values
+              make the model incomplete.'
+        description: 'restaurant_name is required: Correct spelling without inventing identity merges. Missing values
+          make the model incomplete.'
+  - name: brand
+    description: Derived by removing branch suffix; changes follow corrected name.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'brand is required: Derived by removing branch suffix; changes follow corrected name. Missing values
+              make the model incomplete.'
+        description: 'brand is required: Derived by removing branch suffix; changes follow corrected name. Missing
+          values make the model incomplete.'
+  - name: cuisine
+    description: Standardize cuisine label for reporting.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'cuisine is required: Standardize cuisine label for reporting. Missing values make the model incomplete.'
+        description: 'cuisine is required: Standardize cuisine label for reporting. Missing values make the model
+          incomplete.'
+  - name: city
+    description: Current restaurant geography.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'city is required: Current restaurant geography. Missing values make the model incomplete.'
+        description: 'city is required: Current restaurant geography. Missing values make the model incomplete.'
+  - name: state
+    description: Current restaurant geography.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'state is required: Current restaurant geography. Missing values make the model incomplete.'
+        description: 'state is required: Current restaurant geography. Missing values make the model incomplete.'
+  - name: zip_code
+    description: Current postal geography.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'zip_code is required: Current postal geography. Missing values make the model incomplete.'
+        description: 'zip_code is required: Current postal geography. Missing values make the model incomplete.'
+  - name: commission_rate
+    description: Preserve observed contract changes; unknown before monitoring.
+    data_type: NUMERIC
+  - name: is_active
+    description: Preserve observed partner exits; never filter historical facts using current status.
+    data_type: BOOL
+  - name: current_commission_rate
+    description: Current contract rate for context only.
+    data_type: NUMERIC
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'current_commission_rate is required: Current contract rate for context only. Missing values make
+              the model incomplete.'
+        description: 'current_commission_rate is required: Current contract rate for context only. Missing values
+          make the model incomplete.'
+  - name: current_is_active
+    description: Current export flag for partner portfolio reporting.
+    data_type: BOOL
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'current_is_active is required: Current export flag for partner portfolio reporting. Missing values
+              make the model incomplete.'
+        description: 'current_is_active is required: Current export flag for partner portfolio reporting. Missing
+          values make the model incomplete.'
+  - name: effective_at
+    description: Inclusive observation start.
+    data_type: TIMESTAMP
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'effective_at is required: Inclusive observation start. Missing values make the model incomplete.'
+        description: 'effective_at is required: Inclusive observation start. Missing values make the model incomplete.'
+  - name: expiration_at
+    description: Exclusive observation end.
+    data_type: TIMESTAMP
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'expiration_at is required: Exclusive observation end. Missing values make the model incomplete.'
+        description: 'expiration_at is required: Exclusive observation end. Missing values make the model incomplete.'
+  - name: is_current
+    description: Open observed version.
+    data_type: BOOL
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'is_current is required: Open observed version. Missing values make the model incomplete.'
+        description: 'is_current is required: Open observed version. Missing values make the model incomplete.'
+  - name: history_known
+    description: False before first snapshot.
+    data_type: BOOL
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'history_known is required: False before first snapshot. Missing values make the model incomplete.'
+        description: 'history_known is required: False before first snapshot. Missing values make the model incomplete.'
+- name: dim_menu_item
+  description: Conformed analytical dimension.
+  columns:
+  - name: menu_item_key
+    description: Hash of item_id.
+    data_type: STRING
+    data_tests:
+    - unique:
+        config:
+          meta:
+            why: Duplicate menu_item_key in dim_menu_item would invalidate the grain and cause fan-out, inflating
+              sales or tips.
+        description: Duplicate menu_item_key in dim_menu_item would invalidate the grain and cause fan-out, inflating
+          sales or tips.
+    - not_null:
+        config:
+          meta:
+            why: 'menu_item_key is required: Hash of item_id. Missing values make the model incomplete.'
+        description: 'menu_item_key is required: Hash of item_id. Missing values make the model incomplete.'
+  - name: item_id
+    description: Stable catalog identity.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'item_id is required: Stable catalog identity. Missing values make the model incomplete.'
+        description: 'item_id is required: Stable catalog identity. Missing values make the model incomplete.'
+    - unique:
+        config:
+          meta:
+            why: item_id must identify one row; duplicates would inflate count or lead to multiple joins.
+        description: item_id must identify one row; duplicates would inflate count or lead to multiple joins.
+  - name: item_name
+    description: Correct catalog description.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'item_name is required: Correct catalog description. Missing values make the model incomplete.'
+        description: 'item_name is required: Correct catalog description. Missing values make the model incomplete.'
+  - name: item_category
+    description: Canonical current category; no recategorization history in extract.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'item_category is required: Canonical current category; no recategorization history in extract.
+              Missing values make the model incomplete.'
+        description: 'item_category is required: Canonical current category; no recategorization history in extract.
+          Missing values make the model incomplete.'
+    - accepted_values:
+        config:
+          meta:
+            why: Unexpected item_category splits reporting categories or creates unclassified records.
+        description: Unexpected item_category splits reporting categories or creates unclassified records.
+        arguments:
+          values:
+          - appetizer
+          - entree
+          - side
+          - dessert
+          - drink
+  - name: base_price
+    description: Current catalog reference price, never used as historical selling price.
+    data_type: NUMERIC
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'base_price is required: Current catalog reference price, never used as historical selling price.
+              Missing values make the model incomplete.'
+        description: 'base_price is required: Current catalog reference price, never used as historical selling
+          price. Missing values make the model incomplete.'
+  - name: price_band
+    description: Recompute from current base price (under 10, 10 to under 20, 20+ dollars).
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'price_band is required: Recompute from current base price (under 10, 10 to under 20, 20+ dollars).
+              Missing values make the model incomplete.'
+        description: 'price_band is required: Recompute from current base price (under 10, 10 to under 20, 20+ dollars).
+          Missing values make the model incomplete.'
+  - name: catalog_restaurant_id
+    description: Audit-only catalog association; not a dimension FK or sales attribution.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'catalog_restaurant_id is required: Audit-only catalog association; not a dimension FK or sales
+              attribution. Missing values make the model incomplete.'
+        description: 'catalog_restaurant_id is required: Audit-only catalog association; not a dimension FK or sales
+          attribution. Missing values make the model incomplete.'
+- name: dim_driver
+  description: Conformed analytical dimension.
+  columns:
+  - name: driver_key
+    description: Hash of driver_id.
+    data_type: STRING
+    data_tests:
+    - unique:
+        config:
+          meta:
+            why: Duplicate driver_key in dim_driver would invalidate the grain and cause fan-out, inflating sales
+              or tips.
+        description: Duplicate driver_key in dim_driver would invalidate the grain and cause fan-out, inflating
+          sales or tips.
+    - not_null:
+        config:
+          meta:
+            why: 'driver_key is required: Hash of driver_id. Missing values make the model incomplete.'
+        description: 'driver_key is required: Hash of driver_id. Missing values make the model incomplete.'
+  - name: driver_id
+    description: Immutable source identity.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'driver_id is required: Immutable source identity. Missing values make the model incomplete.'
+        description: 'driver_id is required: Immutable source identity. Missing values make the model incomplete.'
+    - unique:
+        config:
+          meta:
+            why: driver_id must identify one row; duplicates would inflate count or lead to multiple joins.
+        description: driver_id must identify one row; duplicates would inflate count or lead to multiple joins.
+  - name: driver_name
+    description: Name corrections.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'driver_name is required: Name corrections. Missing values make the model incomplete.'
+        description: 'driver_name is required: Name corrections. Missing values make the model incomplete.'
+  - name: vehicle_type
+    description: Current vehicle, not proven historical.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'vehicle_type is required: Current vehicle, not proven historical. Missing values make the model
+              incomplete.'
+        description: 'vehicle_type is required: Current vehicle, not proven historical. Missing values make the
+          model incomplete.'
+  - name: region
+    description: Current region, not delivery-time region.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'region is required: Current region, not delivery-time region. Missing values make the model incomplete.'
+        description: 'region is required: Current region, not delivery-time region. Missing values make the model
+          incomplete.'
+  - name: hire_date
+    description: Source date can be corrected; not a reliable first assignment date.
+    data_type: DATE
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'hire_date is required: Source date can be corrected; not a reliable first assignment date. Missing
+              values make the model incomplete.'
+        description: 'hire_date is required: Source date can be corrected; not a reliable first assignment date.
+          Missing values make the model incomplete.'
+  - name: driver_status
+    description: Current status; inactive does not erase assignments.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'driver_status is required: Current status; inactive does not erase assignments. Missing values
+              make the model incomplete.'
+        description: 'driver_status is required: Current status; inactive does not erase assignments. Missing values
+          make the model incomplete.'
+    - accepted_values:
+        config:
+          meta:
+            why: Unexpected driver_status splits reporting categories or creates unclassified records.
+        description: Unexpected driver_status splits reporting categories or creates unclassified records.
+        arguments:
+          values:
+          - active
+          - inactive
+- name: dim_date
+  description: Conformed analytical dimension.
+  columns:
+  - name: date_key
+    description: Deterministic YYYYMMDD surrogate.
+    data_type: INT64
+    data_tests:
+    - unique:
+        config:
+          meta:
+            why: Duplicate date_key in dim_date would invalidate the grain and cause fan-out, inflating sales or
+              tips.
+        description: Duplicate date_key in dim_date would invalidate the grain and cause fan-out, inflating sales
+          or tips.
+    - not_null:
+        config:
+          meta:
+            why: 'date_key is required: Deterministic YYYYMMDD surrogate. Missing values make the model incomplete.'
+        description: 'date_key is required: Deterministic YYYYMMDD surrogate. Missing values make the model incomplete.'
+  - name: full_date
+    description: Calendar natural key.
+    data_type: DATE
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'full_date is required: Calendar natural key. Missing values make the model incomplete.'
+        description: 'full_date is required: Calendar natural key. Missing values make the model incomplete.'
+    - unique:
+        config:
+          meta:
+            why: full_date must identify one row; duplicates would inflate count or lead to multiple joins.
+        description: full_date must identify one row; duplicates would inflate count or lead to multiple joins.
+  - name: calendar_year
+    description: Calendar year.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'calendar_year is required: Calendar year. Missing values make the model incomplete.'
+        description: 'calendar_year is required: Calendar year. Missing values make the model incomplete.'
+  - name: calendar_quarter
+    description: Calendar quarter.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'calendar_quarter is required: Calendar quarter. Missing values make the model incomplete.'
+        description: 'calendar_quarter is required: Calendar quarter. Missing values make the model incomplete.'
+  - name: month_number
+    description: Calendar month.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'month_number is required: Calendar month. Missing values make the model incomplete.'
+        description: 'month_number is required: Calendar month. Missing values make the model incomplete.'
+  - name: month_start
+    description: Monthly grouping and correct chronological order.
+    data_type: DATE
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'month_start is required: Monthly grouping and correct chronological order. Missing values make
+              the model incomplete.'
+        description: 'month_start is required: Monthly grouping and correct chronological order. Missing values
+          make the model incomplete.'
+  - name: day_of_month
+    description: Day within month.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'day_of_month is required: Day within month. Missing values make the model incomplete.'
+        description: 'day_of_month is required: Day within month. Missing values make the model incomplete.'
+  - name: day_of_week
+    description: Sunday=1 through Saturday=7.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'day_of_week is required: Sunday=1 through Saturday=7. Missing values make the model incomplete.'
+        description: 'day_of_week is required: Sunday=1 through Saturday=7. Missing values make the model incomplete.'
+  - name: is_partial_month
+    description: Coverage flag from observed extract bounds; update as data extends.
+    data_type: BOOL
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'is_partial_month is required: Coverage flag from observed extract bounds; update as data extends.
+              Missing values make the model incomplete.'
+        description: 'is_partial_month is required: Coverage flag from observed extract bounds; update as data extends.
+          Missing values make the model incomplete.'
+- name: dim_order_context
+  description: Conformed analytical dimension.
+  columns:
+  - name: context_key
+    description: Hash of canonical payment/status pair.
+    data_type: STRING
+    data_tests:
+    - unique:
+        config:
+          meta:
+            why: Duplicate context_key in dim_order_context would invalidate the grain and cause fan-out, inflating
+              sales or tips.
+        description: Duplicate context_key in dim_order_context would invalidate the grain and cause fan-out, inflating
+          sales or tips.
+    - not_null:
+        config:
+          meta:
+            why: 'context_key is required: Hash of canonical payment/status pair. Missing values make the model
+              incomplete.'
+        description: 'context_key is required: Hash of canonical payment/status pair. Missing values make the model
+          incomplete.'
+  - name: payment_method
+    description: Immutable member of combination; new values create new members.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'payment_method is required: Immutable member of combination; new values create new members. Missing
+              values make the model incomplete.'
+        description: 'payment_method is required: Immutable member of combination; new values create new members.
+          Missing values make the model incomplete.'
+    - accepted_values:
+        config:
+          meta:
+            why: Unexpected payment_method splits reporting categories or creates unclassified records.
+        description: Unexpected payment_method splits reporting categories or creates unclassified records.
+        arguments:
+          values:
+          - card
+          - paypal
+          - apple_pay
+  - name: order_status
+    description: Immutable status combination; order change points to another member.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'order_status is required: Immutable status combination; order change points to another member.
+              Missing values make the model incomplete.'
+        description: 'order_status is required: Immutable status combination; order change points to another member.
+          Missing values make the model incomplete.'
+    - accepted_values:
+        config:
+          meta:
+            why: Unexpected order_status splits reporting categories or creates unclassified records.
+        description: Unexpected order_status splits reporting categories or creates unclassified records.
+        arguments:
+          values:
+          - delivered
+          - cancelled
+  - name: payment_label
+    description: Readable payment label for slicers.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'payment_label is required: Readable payment label for slicers. Missing values make the model incomplete.'
+        description: 'payment_label is required: Readable payment label for slicers. Missing values make the model
+          incomplete.'
+  - name: status_label
+    description: Readable status label.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'status_label is required: Readable status label. Missing values make the model incomplete.'
+        description: 'status_label is required: Readable status label. Missing values make the model incomplete.'
+  - name: is_delivered
+    description: True for delivered member.
+    data_type: BOOL
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'is_delivered is required: True for delivered member. Missing values make the model incomplete.'
+        description: 'is_delivered is required: True for delivered member. Missing values make the model incomplete.'
+  - name: is_cancelled
+    description: True for cancelled member.
+    data_type: BOOL
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'is_cancelled is required: True for cancelled member. Missing values make the model incomplete.'
+        description: 'is_cancelled is required: True for cancelled member. Missing values make the model incomplete.'
+- name: fct_order_lines
+  description: One row per deduplicated order line, including quality-flagged records.
+  columns:
+  - name: order_line_key
+    description: Fingerprint of standardized source line; not a source-issued line ID.
+    data_type: STRING
+    data_tests:
+    - unique:
+        config:
+          meta:
+            why: Duplicate order_line_key in fct_order_lines would invalidate the grain and cause fan-out, inflating
+              sales or tips.
+        description: Duplicate order_line_key in fct_order_lines would invalidate the grain and cause fan-out, inflating
+          sales or tips.
+    - not_null:
+        config:
+          meta:
+            why: 'order_line_key is required: Fingerprint of standardized source line; not a source-issued line
+              ID. Missing values make the model incomplete.'
+        description: 'order_line_key is required: Fingerprint of standardized source line; not a source-issued line
+          ID. Missing values make the model incomplete.'
+  - name: order_id
+    description: Order number; trace to transaction; repeated across lines.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'order_id is required: Order number; trace to transaction; repeated across lines. Missing values
+              make the model incomplete.'
+        description: 'order_id is required: Order number; trace to transaction; repeated across lines. Missing values
+          make the model incomplete.'
+  - name: line_number
+    description: Deterministic ordinal within order; can shift if source changes.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'line_number is required: Deterministic ordinal within order; can shift if source changes. Missing
+              values make the model incomplete.'
+        description: 'line_number is required: Deterministic ordinal within order; can shift if source changes.
+          Missing values make the model incomplete.'
+  - name: order_datetime
+    description: Source time of order, timezone not known.
+    data_type: DATETIME
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'order_datetime is required: Source time of order, timezone not known. Missing values make the
+              model incomplete.'
+        description: 'order_datetime is required: Source time of order, timezone not known. Missing values make
+          the model incomplete.'
+  - name: customer_key
+    description: Foreign key to dim_customer.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'customer_key is required: Foreign key to dim_customer. Missing values make the model incomplete.'
+        description: 'customer_key is required: Foreign key to dim_customer. Missing values make the model incomplete.'
+    - relationships:
+        config:
+          meta:
+            why: An orphan customer_key would disappear in an inner join and understate the fact totals.
+        description: An orphan customer_key would disappear in an inner join and understate the fact totals.
+        arguments:
+          to: ref('dim_customer')
+          field: customer_key
+  - name: restaurant_key
+    description: Foreign key to dim_restaurant.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'restaurant_key is required: Foreign key to dim_restaurant. Missing values make the model incomplete.'
+        description: 'restaurant_key is required: Foreign key to dim_restaurant. Missing values make the model incomplete.'
+    - relationships:
+        config:
+          meta:
+            why: An orphan restaurant_key would disappear in an inner join and understate the fact totals.
+        description: An orphan restaurant_key would disappear in an inner join and understate the fact totals.
+        arguments:
+          to: ref('dim_restaurant')
+          field: restaurant_key
+  - name: driver_key
+    description: Foreign key to dim_driver.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'driver_key is required: Foreign key to dim_driver. Missing values make the model incomplete.'
+        description: 'driver_key is required: Foreign key to dim_driver. Missing values make the model incomplete.'
+    - relationships:
+        config:
+          meta:
+            why: An orphan driver_key would disappear in an inner join and understate the fact totals.
+        description: An orphan driver_key would disappear in an inner join and understate the fact totals.
+        arguments:
+          to: ref('dim_driver')
+          field: driver_key
+  - name: date_key
+    description: Foreign key to dim_date.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'date_key is required: Foreign key to dim_date. Missing values make the model incomplete.'
+        description: 'date_key is required: Foreign key to dim_date. Missing values make the model incomplete.'
+    - relationships:
+        config:
+          meta:
+            why: An orphan date_key would disappear in an inner join and understate the fact totals.
+        description: An orphan date_key would disappear in an inner join and understate the fact totals.
+        arguments:
+          to: ref('dim_date')
+          field: date_key
+  - name: context_key
+    description: Foreign key to dim_order_context.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'context_key is required: Foreign key to dim_order_context. Missing values make the model incomplete.'
+        description: 'context_key is required: Foreign key to dim_order_context. Missing values make the model incomplete.'
+    - relationships:
+        config:
+          meta:
+            why: An orphan context_key would disappear in an inner join and understate the fact totals.
+        description: An orphan context_key would disappear in an inner join and understate the fact totals.
+        arguments:
+          to: ref('dim_order_context')
+          field: context_key
+  - name: menu_item_key
+    description: Independent item dimension; do not join through restaurant.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'menu_item_key is required: Independent item dimension; do not join through restaurant. Missing
+              values make the model incomplete.'
+        description: 'menu_item_key is required: Independent item dimension; do not join through restaurant. Missing
+          values make the model incomplete.'
+    - relationships:
+        config:
+          meta:
+            why: An orphan menu_item_key would disappear in an inner join and understate the fact totals.
+        description: An orphan menu_item_key would disappear in an inner join and understate the fact totals.
+        arguments:
+          to: ref('dim_menu_item')
+          field: menu_item_key
+  - name: quantity
+    description: Raw units, includes flagged 99; use quality flag for approved quantity.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'quantity is required: Raw units, includes flagged 99; use quality flag for approved quantity.
+              Missing values make the model incomplete.'
+        description: 'quantity is required: Raw units, includes flagged 99; use quality flag for approved quantity.
+          Missing values make the model incomplete.'
+  - name: unit_price
+    description: Transaction selling price; weighted mean = gross / quantity.
+    data_type: NUMERIC
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'unit_price is required: Transaction selling price; weighted mean = gross / quantity. Missing values
+              make the model incomplete.'
+        description: 'unit_price is required: Transaction selling price; weighted mean = gross / quantity. Missing
+          values make the model incomplete.'
+  - name: recorded_gross_amount
+    description: Source line total before discounts; retained for audit.
+    data_type: NUMERIC
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'recorded_gross_amount is required: Source line total before discounts; retained for audit. Missing
+              values make the model incomplete.'
+        description: 'recorded_gross_amount is required: Source line total before discounts; retained for audit.
+          Missing values make the model incomplete.'
+  - name: discount_amount
+    description: Known line discount only; NULL is missing, not zero.
+    data_type: NUMERIC
+  - name: validated_gross_amount
+    description: Gross excluding quantity 99; includes cancelled orders for M2 comparison.
+    data_type: NUMERIC
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'validated_gross_amount is required: Gross excluding quantity 99; includes cancelled orders for
+              M2 comparison. Missing values make the model incomplete.'
+        description: 'validated_gross_amount is required: Gross excluding quantity 99; includes cancelled orders
+          for M2 comparison. Missing values make the model incomplete.'
+  - name: delivered_gross_amount
+    description: Gross for delivered, non-anomalous lines; zero otherwise.
+    data_type: NUMERIC
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'delivered_gross_amount is required: Gross for delivered, non-anomalous lines; zero otherwise.
+              Missing values make the model incomplete.'
+        description: 'delivered_gross_amount is required: Gross for delivered, non-anomalous lines; zero otherwise.
+          Missing values make the model incomplete.'
+  - name: delivered_net_amount_est
+    description: Delivered gross less discount, assuming missing discount zero only here; not audited net revenue.
+    data_type: NUMERIC
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'delivered_net_amount_est is required: Delivered gross less discount, assuming missing discount
+              zero only here; not audited net revenue. Missing values make the model incomplete.'
+        description: 'delivered_net_amount_est is required: Delivered gross less discount, assuming missing discount
+          zero only here; not audited net revenue. Missing values make the model incomplete.'
+  - name: line_count
+    description: One per deduplicated line; not order count.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'line_count is required: One per deduplicated line; not order count. Missing values make the model
+              incomplete.'
+        description: 'line_count is required: One per deduplicated line; not order count. Missing values make the
+          model incomplete.'
+  - name: is_qty_outlier
+    description: 99 is a suspected sentinel, not edited or deleted.
+    data_type: BOOL
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'is_qty_outlier is required: 99 is a suspected sentinel, not edited or deleted. Missing values
+              make the model incomplete.'
+        description: 'is_qty_outlier is required: 99 is a suspected sentinel, not edited or deleted. Missing values
+          make the model incomplete.'
+  - name: discount_missing
+    description: Distinguishes unknown discount from explicit zero.
+    data_type: BOOL
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'discount_missing is required: Distinguishes unknown discount from explicit zero. Missing values
+              make the model incomplete.'
+        description: 'discount_missing is required: Distinguishes unknown discount from explicit zero. Missing values
+          make the model incomplete.'
+  - name: menu_restaurant_mismatch
+    description: Catalog restaurant differs from order restaurant; audit only.
+    data_type: BOOL
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'menu_restaurant_mismatch is required: Catalog restaurant differs from order restaurant; audit
+              only. Missing values make the model incomplete.'
+        description: 'menu_restaurant_mismatch is required: Catalog restaurant differs from order restaurant; audit
+          only. Missing values make the model incomplete.'
+- name: fct_orders
+  description: One row per distinct order.
+  columns:
+  - name: order_key
+    description: Hash of order_id.
+    data_type: STRING
+    data_tests:
+    - unique:
+        config:
+          meta:
+            why: Duplicate order_key in fct_orders would invalidate the grain and cause fan-out, inflating sales
+              or tips.
+        description: Duplicate order_key in fct_orders would invalidate the grain and cause fan-out, inflating sales
+          or tips.
+    - not_null:
+        config:
+          meta:
+            why: 'order_key is required: Hash of order_id. Missing values make the model incomplete.'
+        description: 'order_key is required: Hash of order_id. Missing values make the model incomplete.'
+  - name: order_id
+    description: Original source order ID.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'order_id is required: Original source order ID. Missing values make the model incomplete.'
+        description: 'order_id is required: Original source order ID. Missing values make the model incomplete.'
+    - unique:
+        config:
+          meta:
+            why: order_id must identify one row; duplicates would inflate count or lead to multiple joins.
+        description: order_id must identify one row; duplicates would inflate count or lead to multiple joins.
+  - name: order_datetime
+    description: Source order timestamp.
+    data_type: DATETIME
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'order_datetime is required: Source order timestamp. Missing values make the model incomplete.'
+        description: 'order_datetime is required: Source order timestamp. Missing values make the model incomplete.'
+  - name: customer_key
+    description: Foreign key to dim_customer.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'customer_key is required: Foreign key to dim_customer. Missing values make the model incomplete.'
+        description: 'customer_key is required: Foreign key to dim_customer. Missing values make the model incomplete.'
+    - relationships:
+        config:
+          meta:
+            why: An orphan customer_key would disappear in an inner join and understate the fact totals.
+        description: An orphan customer_key would disappear in an inner join and understate the fact totals.
+        arguments:
+          to: ref('dim_customer')
+          field: customer_key
+  - name: restaurant_key
+    description: Foreign key to dim_restaurant.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'restaurant_key is required: Foreign key to dim_restaurant. Missing values make the model incomplete.'
+        description: 'restaurant_key is required: Foreign key to dim_restaurant. Missing values make the model incomplete.'
+    - relationships:
+        config:
+          meta:
+            why: An orphan restaurant_key would disappear in an inner join and understate the fact totals.
+        description: An orphan restaurant_key would disappear in an inner join and understate the fact totals.
+        arguments:
+          to: ref('dim_restaurant')
+          field: restaurant_key
+  - name: driver_key
+    description: Foreign key to dim_driver.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'driver_key is required: Foreign key to dim_driver. Missing values make the model incomplete.'
+        description: 'driver_key is required: Foreign key to dim_driver. Missing values make the model incomplete.'
+    - relationships:
+        config:
+          meta:
+            why: An orphan driver_key would disappear in an inner join and understate the fact totals.
+        description: An orphan driver_key would disappear in an inner join and understate the fact totals.
+        arguments:
+          to: ref('dim_driver')
+          field: driver_key
+  - name: date_key
+    description: Foreign key to dim_date.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'date_key is required: Foreign key to dim_date. Missing values make the model incomplete.'
+        description: 'date_key is required: Foreign key to dim_date. Missing values make the model incomplete.'
+    - relationships:
+        config:
+          meta:
+            why: An orphan date_key would disappear in an inner join and understate the fact totals.
+        description: An orphan date_key would disappear in an inner join and understate the fact totals.
+        arguments:
+          to: ref('dim_date')
+          field: date_key
+  - name: context_key
+    description: Foreign key to dim_order_context.
+    data_type: STRING
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'context_key is required: Foreign key to dim_order_context. Missing values make the model incomplete.'
+        description: 'context_key is required: Foreign key to dim_order_context. Missing values make the model incomplete.'
+    - relationships:
+        config:
+          meta:
+            why: An orphan context_key would disappear in an inner join and understate the fact totals.
+        description: An orphan context_key would disappear in an inner join and understate the fact totals.
+        arguments:
+          to: ref('dim_order_context')
+          field: context_key
+  - name: tip_amount
+    description: Known order-level tip exactly once; NULL remains missing; cancelled tips are recorded, not necessarily
+      paid.
+    data_type: NUMERIC
+  - name: order_count
+    description: One per unique order, including cancelled orders.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'order_count is required: One per unique order, including cancelled orders. Missing values make
+              the model incomplete.'
+        description: 'order_count is required: One per unique order, including cancelled orders. Missing values
+          make the model incomplete.'
+  - name: cancelled_order_count
+    description: 1 cancelled, else 0; divide sum by order count for cancellation rate.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'cancelled_order_count is required: 1 cancelled, else 0; divide sum by order count for cancellation
+              rate. Missing values make the model incomplete.'
+        description: 'cancelled_order_count is required: 1 cancelled, else 0; divide sum by order count for cancellation
+          rate. Missing values make the model incomplete.'
+  - name: tip_recorded_count
+    description: 1 if tip known (including zero), else 0; coverage denominator.
+    data_type: INT64
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: 'tip_recorded_count is required: 1 if tip known (including zero), else 0; coverage denominator.
+              Missing values make the model incomplete.'
+        description: 'tip_recorded_count is required: 1 if tip known (including zero), else 0; coverage denominator.
+          Missing values make the model incomplete.'

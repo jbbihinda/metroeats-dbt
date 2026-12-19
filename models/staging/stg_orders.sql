@@ -1,0 +1,25 @@
+-- Clean, rename and cast only. Preserve NULLs and original grain.
+SELECT
+    CAST(order_id AS INT64) AS order_id,
+    CAST(order_datetime AS DATETIME) AS order_datetime,
+    CAST(customer_id AS INT64) AS customer_id,
+    NULLIF(TRIM(CAST(customer_name AS STRING)), '') AS customer_name,
+    LOWER(NULLIF(TRIM(CAST(customer_email AS STRING)), '')) AS customer_email,
+    NULLIF(TRIM(CAST(customer_city AS STRING)), '') AS customer_city,
+    LPAD(NULLIF(TRIM(CAST(customer_zip AS STRING)), ''), 5, '0') AS customer_zip_code,
+    UPPER(NULLIF(TRIM(CAST(customer_state AS STRING)), '')) AS customer_state,
+    CAST(restaurant_id AS INT64) AS restaurant_id,
+    NULLIF(TRIM(CAST(restaurant_name AS STRING)), '') AS restaurant_name,
+    LOWER(NULLIF(TRIM(CAST(restaurant_cuisine AS STRING)), '')) AS restaurant_cuisine,
+    CAST(driver_id AS INT64) AS driver_id,
+    CAST(item_id AS INT64) AS item_id,
+    NULLIF(TRIM(CAST(item_name AS STRING)), '') AS item_name,
+    LOWER(NULLIF(TRIM(CAST(item_category AS STRING)), '')) AS item_category,
+    CAST(unit_price AS NUMERIC) AS unit_price,
+    CAST(quantity AS INT64) AS quantity,
+    CAST(line_total AS NUMERIC) AS recorded_line_total,
+    CAST(discount AS NUMERIC) AS discount_amount,
+    CAST(tip AS NUMERIC) AS order_tip,
+    LOWER(NULLIF(TRIM(CAST(payment_method AS STRING)), '')) AS payment_method,
+    LOWER(NULLIF(TRIM(CAST(order_status AS STRING)), '')) AS order_status
+FROM {{ source('metroeats_raw', 'fp_orders') }}

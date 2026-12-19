@@ -1,0 +1,25 @@
+name: metro_eats
+version: 1.0.0
+config-version: 2
+profile: metro_eats
+model-paths:
+- models
+snapshot-paths:
+- snapshots
+test-paths:
+- tests
+analysis-paths:
+- analyses
+macro-paths:
+- macros
+clean-targets:
+- target
+- dbt_packages
+models:
+  metro_eats:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

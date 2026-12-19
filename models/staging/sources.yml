@@ -1,0 +1,17 @@
+version: 2
+sources:
+- name: metroeats_raw
+  database: aly6600-510203
+  schema: Milestone1
+  description: Five original MetroEats raw tables from Milestone 1; read-only.
+  tables:
+  - name: fp_orders
+    description: Original orders CSV source table.
+  - name: fp_customers
+    description: Original customers CSV source table.
+  - name: fp_restaurants
+    description: Original restaurants CSV source table.
+  - name: fp_menu_items
+    description: Original menu_items CSV source table.
+  - name: fp_drivers
+    description: Original drivers CSV source table.

@@ -1,0 +1,77 @@
+version: 2
+models:
+- name: stg_orders
+  description: 'Staging view: casts and standardizes only, preserves source grain.'
+  columns:
+  - name: order_id
+    description: Business identifier; Missing order_id prevents reliable joins or order lineage.
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: Missing order_id prevents reliable joins or order lineage.
+        description: Missing order_id prevents reliable joins or order lineage.
+- name: stg_customers
+  description: 'Staging view: casts and standardizes only, preserves source grain.'
+  columns:
+  - name: customer_id
+    description: Business identifier; Missing customer_id prevents reliable joins or order lineage.
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: Missing customer_id prevents reliable joins or order lineage.
+        description: Missing customer_id prevents reliable joins or order lineage.
+    - unique:
+        config:
+          meta:
+            why: Duplicate customer_id in stg_customers would fan out sales or snapshot versions.
+        description: Duplicate customer_id in stg_customers would fan out sales or snapshot versions.
+- name: stg_restaurants
+  description: 'Staging view: casts and standardizes only, preserves source grain.'
+  columns:
+  - name: restaurant_id
+    description: Business identifier; Missing restaurant_id prevents reliable joins or order lineage.
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: Missing restaurant_id prevents reliable joins or order lineage.
+        description: Missing restaurant_id prevents reliable joins or order lineage.
+    - unique:
+        config:
+          meta:
+            why: Duplicate restaurant_id in stg_restaurants would fan out sales or snapshot versions.
+        description: Duplicate restaurant_id in stg_restaurants would fan out sales or snapshot versions.
+- name: stg_menu_items
+  description: 'Staging view: casts and standardizes only, preserves source grain.'
+  columns:
+  - name: item_id
+    description: Business identifier; Missing item_id prevents reliable joins or order lineage.
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: Missing item_id prevents reliable joins or order lineage.
+        description: Missing item_id prevents reliable joins or order lineage.
+    - unique:
+        config:
+          meta:
+            why: Duplicate item_id in stg_menu_items would fan out sales or snapshot versions.
+        description: Duplicate item_id in stg_menu_items would fan out sales or snapshot versions.
+- name: stg_drivers
+  description: 'Staging view: casts and standardizes only, preserves source grain.'
+  columns:
+  - name: driver_id
+    description: Business identifier; Missing driver_id prevents reliable joins or order lineage.
+    data_tests:
+    - not_null:
+        config:
+          meta:
+            why: Missing driver_id prevents reliable joins or order lineage.
+        description: Missing driver_id prevents reliable joins or order lineage.
+    - unique:
+        config:
+          meta:
+            why: Duplicate driver_id in stg_drivers would fan out sales or snapshot versions.
+        description: Duplicate driver_id in stg_drivers would fan out sales or snapshot versions.

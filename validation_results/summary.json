@@ -1,0 +1,146 @@
+{
+  "source_lines": 5011,
+  "deduplicated_lines": 5008,
+  "orders": 2600,
+  "raw_gross": 182668.14,
+  "dedup_gross": 182644.89,
+  "validated_gross": 97121.76,
+  "delivered_gross": 86160.56,
+  "delivered_net_est": 81739.56,
+  "outlier_lines": 62,
+  "missing_discount_lines": 782,
+  "menu_restaurant_mismatch_lines": 4880,
+  "raw_tip_line_sum": 12702.5,
+  "order_tip_sum": 6587.5,
+  "tip_known_orders": 2140,
+  "cancelled_orders": 297,
+  "mart_rows": {
+    "dim_customer": 400,
+    "dim_restaurant": 84,
+    "dim_menu_item": 150,
+    "dim_driver": 30,
+    "dim_date": 401,
+    "dim_order_context": 6,
+    "fct_order_lines": 5008,
+    "fct_orders": 2600
+  },
+  "local_checks_passed": 140,
+  "local_checks_total": 140,
+  "query_results": {
+    "q1": {
+      "rows": 39,
+      "first_rows": [
+        {
+          "month_start": "2024-01-01",
+          "restaurant_id": 15,
+          "restaurant_name": "El Toro #2",
+          "delivered_gross_sales": 472.46,
+          "sales_rank": 1
+        },
+        {
+          "month_start": "2024-01-01",
+          "restaurant_id": 36,
+          "restaurant_name": "Spice Route #4",
+          "delivered_gross_sales": 401.78,
+          "sales_rank": 2
+        },
+        {
+          "month_start": "2024-01-01",
+          "restaurant_id": 33,
+          "restaurant_name": "Patty Palace #4",
+          "delivered_gross_sales": 364.29,
+          "sales_rank": 3
+        },
+        {
+          "month_start": "2024-02-01",
+          "restaurant_id": 37,
+          "restaurant_name": "Green Fork #4",
+          "delivered_gross_sales": 365.1,
+          "sales_rank": 1
+        },
+        {
+          "month_start": "2024-02-01",
+          "restaurant_id": 35,
+          "restaurant_name": "El Toro #4",
+          "delivered_gross_sales": 363.03,
+          "sales_rank": 2
+        }
+      ]
+    },
+    "q2": {
+      "rows": 13,
+      "first_rows": [
+        {
+          "calendar_year": 2024,
+          "month_start": "2024-01-01",
+          "monthly_sales": 6826.57,
+          "ytd_sales": 6826.57
+        },
+        {
+          "calendar_year": 2024,
+          "month_start": "2024-02-01",
+          "monthly_sales": 6147.13,
+          "ytd_sales": 12973.7
+        },
+        {
+          "calendar_year": 2024,
+          "month_start": "2024-03-01",
+          "monthly_sales": 7398.02,
+          "ytd_sales": 20371.72
+        },
+        {
+          "calendar_year": 2024,
+          "month_start": "2024-04-01",
+          "monthly_sales": 7058.58,
+          "ytd_sales": 27430.3
+        },
+        {
+          "calendar_year": 2024,
+          "month_start": "2024-05-01",
+          "monthly_sales": 6097.66,
+          "ytd_sales": 33527.96
+        }
+      ]
+    },
+    "q3": {
+      "rows": 39,
+      "first_rows": [
+        {
+          "month_start": "2024-01-01",
+          "current_loyalty_tier": "bronze",
+          "delivered_orders": 62,
+          "prior_month_orders": NaN,
+          "mom_change": NaN
+        },
+        {
+          "month_start": "2024-02-01",
+          "current_loyalty_tier": "bronze",
+          "delivered_orders": 55,
+          "prior_month_orders": 62.0,
+          "mom_change": -7.0
+        },
+        {
+          "month_start": "2024-03-01",
+          "current_loyalty_tier": "bronze",
+          "delivered_orders": 64,
+          "prior_month_orders": 55.0,
+          "mom_change": 9.0
+        },
+        {
+          "month_start": "2024-04-01",
+          "current_loyalty_tier": "bronze",
+          "delivered_orders": 56,
+          "prior_month_orders": 64.0,
+          "mom_change": -8.0
+        },
+        {
+          "month_start": "2024-05-01",
+          "current_loyalty_tier": "bronze",
+          "delivered_orders": 61,
+          "prior_month_orders": 56.0,
+          "mom_change": 5.0
+        }
+      ]
+    }
+  }
+}
